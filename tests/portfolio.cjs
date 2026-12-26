@@ -13,6 +13,14 @@ const demos = [
 ];
 
 async function checkProfile(page) {
+  const intro = await page.innerText("#hero");
+  assert.match(intro, /售前工程师/);
+  assert.match(intro, /解决方案架构师/);
+  assert.match(await page.innerText("#contact"), /技术型销售/);
+  assert.doesNotMatch(
+    await page.innerText("main"),
+    /AI\s*产品经理|产品经理实习/,
+  );
   assert.equal(await page.locator("#hero a[href^=http]").count(), 0);
   assert.equal(
     await page.locator("main section").nth(1).getAttribute("id"),
