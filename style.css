@@ -52,8 +52,15 @@ summary {
 .skip:focus {
   transform: none;
 }
-#main:focus {
+#main:focus-visible,
+section:focus-visible {
   outline: none;
+}
+#main:focus-visible h1,
+section:focus-visible :is(h1, h2) {
+  outline: 3px solid #85edff;
+  outline-offset: 4px;
+  align-self: start;
 }
 header {
   position: relative;

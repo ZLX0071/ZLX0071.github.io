@@ -19,6 +19,18 @@ async function checkProfile(page) {
     "about",
   );
   assert(await page.locator("#about").isVisible());
+  assert.equal(await page.getByRole("region").count(), 5);
+  assert.equal(
+    await page
+      .locator('a[target="_blank"]:not([aria-label*="新标签页"])')
+      .count(),
+    0,
+  );
+  assert.equal(await page.getByRole("link", { name: /Living PRD/ }).count(), 2);
+  assert.equal(
+    await page.locator('[role="status"][aria-live="polite"]').count(),
+    1,
+  );
   const actions = page.locator(".actions a");
   assert.deepEqual(
     await actions.evaluateAll((links) => links.map((link) => link.hash)),
@@ -85,6 +97,7 @@ async function checkLargeText(page) {
   const about = page.locator('nav a[href="#about"]');
   await about.press("Enter");
   await page.waitForURL((url) => url.hash === "#about");
+  assert(await page.locator("#about:focus").count());
   const title = await page.locator("#about h2").boundingBox();
   const header = await page.locator("header").boundingBox();
   assert(
@@ -174,6 +187,14 @@ async function run() {
       await page.keyboard.press("Enter");
       assert(await page.locator("#main:focus").count());
       await page.keyboard.press(tab);
+      assert(
+        await page.locator('.actions [href="#about"]:focus-visible').count(),
+      );
+      await page.keyboard.press(tab);
+      assert(
+        await page.locator('.actions [href="#projects"]:focus-visible').count(),
+      );
+      await page.keyboard.press(tab);
       assert(await page.locator("#pixelSun:focus-visible").count());
       assert.match(
         await page
@@ -203,11 +224,19 @@ async function run() {
       );
       await checkProfile(page);
       await checkDemos(page);
-      for (const item of await page.locator("summary").all()) {
+      const disclosures = page.getByRole("button", { name: /项目细节/ });
+      assert.equal(await disclosures.count(), 5);
+      for (const item of await disclosures.all()) {
+        assert.equal(await item.getAttribute("aria-expanded"), "false");
         await item.press("Enter");
         assert.equal(await page.locator("details[open]").count(), 1);
+        await page.waitForSelector('summary[aria-expanded="true"]');
+        assert.equal(await item.getAttribute("aria-expanded"), "true");
         await fits();
         await item.click();
+        await page.waitForSelector('summary[aria-expanded="true"]', {
+          state: "detached",
+        });
       }
       for (const id of [
         "about",

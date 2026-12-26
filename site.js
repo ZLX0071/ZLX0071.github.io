@@ -1,3 +1,13 @@
+// Safari exposes native summaries to VoiceOver but can ignore AXPress.
+// Keep native disclosure behavior and mirror its state on the button role.
+for (const details of document.querySelectorAll("article details")) {
+  const summary = details.querySelector("summary");
+  const syncState = () => summary.setAttribute("aria-expanded", details.open);
+  summary.setAttribute("role", "button");
+  syncState();
+  details.addEventListener("toggle", syncState);
+}
+
 const copyButton = document.querySelector("#copy");
 const email = document.querySelector("[href^='mailto:']");
 const message = document.querySelector("[role=status]");
