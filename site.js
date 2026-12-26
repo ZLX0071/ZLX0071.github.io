@@ -46,6 +46,20 @@ window.addEventListener("keydown", ({ key }) => {
   if (keys.join() === code.join()) togglePalette();
 });
 
+// Leave room for content when text zoom wraps the navigation.
+const header = document.querySelector("header");
+function fitHeader() {
+  const height = header.offsetHeight;
+  const pinned = height <= innerHeight / 4;
+  header.classList.toggle("pinned", pinned);
+  document.documentElement.style.setProperty("--header-height", pinned ? height + "px" : "0px");
+}
+if ("ResizeObserver" in window) {
+  new ResizeObserver(fitHeader).observe(header);
+  window.addEventListener("resize", fitHeader);
+  fitHeader();
+}
+
 const links = [...document.querySelectorAll("nav a")];
 const sections = links.map((link) => document.querySelector(link.hash));
 function updateNavigation() {

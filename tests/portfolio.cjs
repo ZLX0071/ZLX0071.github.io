@@ -4,6 +4,9 @@ const path = require("node:path");
 const { chromium, firefox, webkit } = require("playwright");
 const engine = process.env.BROWSER || "chrome";
 
+// macOS WebKit uses Option-Tab to include links in keyboard traversal.
+const tab = engine === "webkit" ? "Alt+Tab" : "Tab";
+
 const demos = [
   "https://riskfit-liard.vercel.app/",
   "https://zlx0071.github.io/living-prd/",
@@ -56,6 +59,44 @@ async function checkDemos(page) {
     assert(await demo.evaluate(() => window.opener === null));
     await demo.close();
   }
+}
+
+async function checkLargeText(page) {
+  const paragraph = page.locator("#about p").first();
+  const size = () =>
+    paragraph.evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+  const initial = await size();
+  await page.addStyleTag({ content: "html { font-size: 200% }" });
+  assert.equal(await size(), initial * 2);
+  await page.waitForFunction(
+    () => !document.querySelector("header").classList.contains("pinned"),
+  );
+  assert(
+    await page.evaluate(() => {
+      const root = document.documentElement;
+      return (
+        root.scrollWidth <= innerWidth &&
+        matchMedia("(prefers-reduced-motion: reduce)").matches &&
+        getComputedStyle(root).scrollBehavior === "auto" &&
+        document.getAnimations().length === 0
+      );
+    }),
+  );
+  const about = page.locator('nav a[href="#about"]');
+  await about.press("Enter");
+  await page.waitForURL((url) => url.hash === "#about");
+  const title = await page.locator("#about h2").boundingBox();
+  const header = await page.locator("header").boundingBox();
+  assert(
+    title.y >= Math.max(0, header.y + header.height) &&
+      title.y < page.viewportSize().height,
+  );
+  const email = page.locator('[href^="mailto:"]');
+  await email.focus();
+  const rect = await email.boundingBox();
+  assert(rect.x >= 0 && rect.x + rect.width <= page.viewportSize().width);
+  await page.keyboard.press(tab);
+  assert(await page.locator("#copy:focus-visible").count());
 }
 
 async function run() {
@@ -128,8 +169,6 @@ async function run() {
             .count(),
           1,
         );
-      // macOS WebKit uses Option-Tab to include links in keyboard traversal.
-      const tab = engine === "webkit" ? "Alt+Tab" : "Tab";
       await page.keyboard.press(tab);
       assert(await page.locator(".skip:focus").count());
       await page.keyboard.press("Enter");
@@ -199,6 +238,7 @@ async function run() {
       );
       await page.click("footer a");
       assert(page.url().endsWith("#hero"));
+      if (width === 320 || width === 390) await checkLargeText(page);
       assert.deepEqual(errors, []);
       await page.close();
       console.log(width, "passed");
