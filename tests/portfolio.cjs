@@ -54,6 +54,13 @@ async function checkProfile(page) {
   assert.equal(await page.locator('a[href*="interview"]').count(), 0);
   await actions.first().click();
   await page.waitForURL((url) => url.hash === "#about");
+  const study = page.locator("#case-study");
+  assert(await study.isVisible());
+  assert.match(await study.innerText(), /已脱敏/);
+  assert.equal(await study.locator("dt").count(), 2);
+  assert.match(await study.innerText(), /已知作者/);
+  assert.match(await study.innerText(), /下一轮/);
+  assert.equal(await study.locator("a, img").count(), 0);
   await page.click(".brand");
   await page.waitForURL((url) => url.hash === "#hero");
   await actions.last().click();

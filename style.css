@@ -352,6 +352,35 @@ summary {
 #about p:last-child {
   margin-bottom: 0;
 }
+#case-study {
+  max-width: 42em;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 30px;
+  margin-bottom: 32px;
+}
+#case-study small {
+  color: var(--accent);
+}
+#case-study h3 {
+  margin-top: 6px;
+  text-wrap: balance;
+}
+#case-study h4 {
+  font-size: 1.0625rem;
+  margin: 0;
+}
+#case-study dl {
+  border-left: 2px solid var(--accent);
+  margin: 16px 0 26px;
+  padding-left: 18px;
+}
+#case-study dt {
+  font-size: 1rem;
+  color: var(--accent);
+}
+#case-study dd {
+  margin: 2px 0 14px;
+}
 .entry {
   border-left: 2px solid #393e5d;
   padding: 0 0 32px 26px;
