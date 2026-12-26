@@ -3,10 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Zilian Xue | AI Product Manager</title>
+    <title>Zilian Xue | 个人主页</title>
     <meta
       name="description"
-      content="Zilian Xue — AI Product Manager / AI Agent 方向产品经理。RiskFit、Living PRD、缘缘桌宠、CreditLife-Agent、免疫细胞辅助判读项目作品集。"
+      content="Zilian Xue，香港科技大学金融科技硕士在读。个人经历、研究与 AI 产品实践。RiskFit、Living PRD、缘缘桌宠、CreditLife-Agent、免疫细胞辅助判读项目作品集。"
     />
     <meta name="theme-color" content="#10152e" />
     <link
@@ -27,7 +27,7 @@
           >Zilian Xue</a
         >
         <nav aria-label="主导航">
-          <a href="#projects">作品</a><a href="#about">关于我</a
+          <a href="#about">关于我</a><a href="#projects">作品</a
           ><a href="#experience">经历</a><a href="#skills">能力</a
           ><a href="#contact">联系</a>
         </nav>
@@ -47,14 +47,34 @@
         <div class="wrap intro">
           <span class="status">正在寻找 AI 产品经理实习</span>
           <h1>Zilian Xue</h1>
-          <strong>AI Product Manager</strong>
+          <strong>AI 产品与金融科技</strong>
           <p>
-            专注 AI Agent 与金融科技。<br />从用户调研、原型设计到模型评测和产品上线。
+            我在香港科技大学读金融科技硕士。<br />我做 AI
+            产品，也研究它们何时会出错。
           </p>
           <div class="actions">
-            <a class="primary" href="#projects">查看作品 ↓</a
-            ><a href="#contact">联系我</a>
+            <a class="primary" href="#about">认识我 ↓</a>
+            <a href="#projects">看我的作品</a>
           </div>
+        </div>
+      </section>
+      <section class="wrap split" id="about">
+        <h2>关于我</h2>
+        <div>
+          <h3>从计算机到金融科技</h3>
+          <p>
+            我在悉尼大学读计算机本科，方向是计算数据科学。做金融研究时，我搭了一条处理标普
+            500 期权数据的流水线，和研究员一起寻找市场泡沫的早期信号。后来做
+            RiskFit，我换了个角度看风险，试着让普通投资者也能读懂自己持仓里的问题。
+          </p>
+          <h3>什么时候该让人来判断？</h3>
+          <p>
+            在中科院计算所实习时，我参与过红外图像视觉对话模型的测试。后来和医学院合作做免疫细胞判读工具，我们把模型拿不准的图像留给人复核，也把模型关注的区域标出来，方便核对。
+          </p>
+          <h3>一只住在桌面上的小狗</h3>
+          <p>
+            如果桌面上的小狗也有自己的作息，会是什么样？缘缘桌宠以真实的小狗为原型，能跟着人的作息活动，也能在你专注时安静地陪着你。
+          </p>
         </div>
       </section>
       <section class="wrap" id="projects">
@@ -67,6 +87,9 @@
             >全部仓库 ↗</a
           >
         </div>
+        <noscript
+          >本站作品详情可直接阅读，外部演示的交互功能需要 JavaScript。</noscript
+        >
         <div class="grid">
           <article>
             <div class="art" aria-hidden="true">
@@ -91,7 +114,7 @@
                 用自然语言解释哪些资产在放大风险。
               </p>
               <details>
-                <summary>项目细节</summary>
+                <summary aria-label="RiskFit 项目细节">项目细节</summary>
                 <p>
                   作为产品负责人，我用 36
                   小时完成首版上线。工具覆盖港股、美股和加密资产，支持在同一份报告中比较风险暴露。
@@ -102,11 +125,12 @@
                   target="_blank"
                   rel="noopener"
                   href="https://riskfit-liard.vercel.app"
-                  >在线体验 ↗</a
+                  >体验 RiskFit ↗</a
                 ><a
                   target="_blank"
                   rel="noopener"
                   href="https://github.com/ZLX0071/riskfit"
+                  aria-label="RiskFit GitHub 仓库"
                   >GitHub ↗</a
                 >
               </div>
@@ -128,7 +152,7 @@
                 把产品想法变成可点击的网页原型。用气泡标注交互细节，在画布上查看页面之间的关系。
               </p>
               <details>
-                <summary>项目细节</summary>
+                <summary aria-label="Living PRD 项目细节">项目细节</summary>
                 <p>
                   我为 AI 编程助手设计并开发了这套 Skill。G0–G5
                   六个检查阶段让需求和改动可追溯，文档可导出到飞书或 Notion。
@@ -139,11 +163,12 @@
                   target="_blank"
                   rel="noopener"
                   href="https://zlx0071.github.io/living-prd/"
-                  >在线体验 ↗</a
+                  >查看项目演示 ↗</a
                 ><a
                   target="_blank"
                   rel="noopener"
                   href="https://github.com/ZLX0071/living-prd"
+                  aria-label="Living PRD GitHub 仓库"
                   >GitHub ↗</a
                 >
               </div>
@@ -177,7 +202,7 @@
                 以真实小狗缘缘为原型。她会跟着你的作息活动，也能陪你专注、记事和提醒喝水。
               </p>
               <details>
-                <summary>项目细节</summary>
+                <summary aria-label="缘缘桌宠 项目细节">项目细节</summary>
                 <p>
                   养成系统记录喂食、心情和亲密度。数据优先保存在本地，AI
                   对话按需开启。用户还可以制作和导入自己的宠物包。
@@ -188,6 +213,7 @@
                   target="_blank"
                   rel="noopener"
                   href="https://github.com/ZLX0071/yuanyuan-pet"
+                  aria-label="缘缘桌宠 GitHub 仓库"
                   >GitHub ↗</a
                 >
               </div>
@@ -213,7 +239,9 @@
                 条规则，在回复前后检查合规性。
               </p>
               <details>
-                <summary>项目细节</summary>
+                <summary aria-label="CreditLife-Agent 项目细节">
+                  项目细节
+                </summary>
                 <p>
                   我在通用客服系统上改造了意图识别与路由，结合 RAG
                   和分层记忆，用 94 条自建样本开展五维评测。原版测试中，12
@@ -225,6 +253,7 @@
                   target="_blank"
                   rel="noopener"
                   href="https://github.com/ZLX0071/CreditLife-Agent"
+                  aria-label="CreditLife-Agent GitHub 仓库"
                   >GitHub ↗</a
                 >
               </div>
@@ -246,7 +275,9 @@
                 细胞和巨噬细胞。低置信度结果交由人工复核。
               </p>
               <details>
-                <summary>项目细节</summary>
+                <summary aria-label="免疫细胞辅助判读 项目细节">
+                  项目细节
+                </summary>
                 <p>
                   我在六人团队中负责评测与结果展示。针对 5∶1
                   的类别不均衡，对比五种架构后采用双模型软投票，宏 F1 相对提升
@@ -258,23 +289,12 @@
                   target="_blank"
                   rel="noopener"
                   href="https://github.com/ZLX0071/immune-cell-classifier"
+                  aria-label="免疫细胞辅助判读 GitHub 仓库"
                   >GitHub ↗</a
                 >
               </div>
             </div>
           </article>
-        </div>
-      </section>
-      <section class="wrap split" id="about">
-        <h2>关于我</h2>
-        <div>
-          <h3>我在香港科技大学攻读金融科技硕士。</h3>
-          <p>
-            计算机和金融研究的经历，让我习惯把产品问题转化为可以验证的假设。做信贷客服时，我关心智能体会在哪些问题上越界。做医学影像工具时，我和团队要决定哪些结果需要交给人来复核。
-          </p>
-          <p>
-            我希望在 AI 产品实习中继续参与用户研究、产品设计和上线后的数据迭代。
-          </p>
         </div>
       </section>
       <section class="wrap split" id="experience">

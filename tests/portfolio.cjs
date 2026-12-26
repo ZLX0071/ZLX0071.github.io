@@ -1,15 +1,80 @@
 const assert = require("node:assert/strict");
 const { pathToFileURL } = require("node:url");
 const path = require("node:path");
-const { chromium } = require("playwright");
+const { chromium, firefox, webkit } = require("playwright");
+const engine = process.env.BROWSER || "chrome";
+
+const demos = [
+  "https://riskfit-liard.vercel.app/",
+  "https://zlx0071.github.io/living-prd/",
+];
+
+async function checkProfile(page) {
+  assert.equal(await page.locator("#hero a[href^=http]").count(), 0);
+  assert.equal(
+    await page.locator("main section").nth(1).getAttribute("id"),
+    "about",
+  );
+  assert(await page.locator("#about").isVisible());
+  const actions = page.locator(".actions a");
+  assert.deepEqual(
+    await actions.evaluateAll((links) => links.map((link) => link.hash)),
+    ["#about", "#projects"],
+  );
+  for (const link of await actions.all()) {
+    const box = await link.boundingBox();
+    assert(box.y >= 0 && box.y + box.height <= page.viewportSize().height);
+  }
+  assert.equal(await page.locator('a[href*="interview"]').count(), 0);
+  await actions.first().click();
+  await page.waitForURL((url) => url.hash === "#about");
+  await page.click(".brand");
+  await page.waitForURL((url) => url.hash === "#hero");
+  await actions.last().click();
+  await page.waitForURL((url) => url.hash === "#projects");
+}
+
+async function checkDemos(page) {
+  // Intercept new tabs at context level before the first navigation.
+  await page.context().route(/^https?:/, (route) =>
+    route.fulfill({
+      contentType: "text/html",
+      body: "<title>Test demo</title>",
+    }),
+  );
+  const actions = page.locator("article .links a:not([href*='github.com/'])");
+  assert.equal(await actions.count(), demos.length);
+  for (const [index, expected] of demos.entries()) {
+    const link = actions.nth(index);
+    assert((await link.boundingBox()).height >= 44);
+    const popup = page.waitForEvent("popup");
+    if (page.viewportSize().width === 390) await link.tap();
+    else await link.press("Enter");
+    const demo = await popup;
+    await demo.waitForURL(expected);
+    assert.equal(await demo.title(), "Test demo");
+    assert(await demo.evaluate(() => window.opener === null));
+    await demo.close();
+  }
+}
 
 async function run() {
-  const browser = await chromium.launch({ channel: "chrome" });
-  const url = pathToFileURL(path.resolve(__dirname, "../index.html")).href;
+  const browser =
+    engine === "chrome"
+      ? await chromium.launch({ channel: "chrome" })
+      : await { webkit, firefox }[engine].launch();
+  console.log(engine, browser.version());
+  const url = pathToFileURL(
+    process.argv[2] || path.resolve(__dirname, "../index.html"),
+  ).href;
   try {
     for (const width of [320, 390, 768, 1024, 1440]) {
       const page = await browser.newPage({
-        viewport: { width, height: 900 },
+        viewport: {
+          width,
+          height: width === 320 ? 568 : width === 390 ? 844 : 900,
+        },
+        hasTouch: width === 390,
         reducedMotion: "reduce",
       });
       page.setDefaultTimeout(3500);
@@ -31,6 +96,10 @@ async function run() {
         }),
       );
       await page.goto(url);
+      if (process.env.SHOTS && width <= 390)
+        await page.screenshot({
+          path: path.join(process.env.SHOTS, engine + width + ".png"),
+        });
       const fits = async () =>
         assert(
           await page.evaluate(
@@ -59,18 +128,26 @@ async function run() {
             .count(),
           1,
         );
-      await page.keyboard.press("Tab");
+      // macOS WebKit uses Option-Tab to include links in keyboard traversal.
+      const tab = engine === "webkit" ? "Alt+Tab" : "Tab";
+      await page.keyboard.press(tab);
       assert(await page.locator(".skip:focus").count());
       await page.keyboard.press("Enter");
       assert(await page.locator("#main:focus").count());
-      await page.keyboard.press("Tab");
+      await page.keyboard.press(tab);
       assert(await page.locator("#pixelSun:focus-visible").count());
-      assert.match(await page.locator("#pixelSun").evaluate(
-        (button) => getComputedStyle(button, "::after").content,
-      ), /切换配色/);
+      assert.match(
+        await page
+          .locator("#pixelSun")
+          .evaluate((button) => getComputedStyle(button, "::after").content),
+        /切换配色/,
+      );
       for (const expected of ["true", "false"]) {
         await page.keyboard.press("Enter");
-        assert.equal(await page.getAttribute("#pixelSun", "aria-pressed"), expected);
+        assert.equal(
+          await page.getAttribute("#pixelSun", "aria-pressed"),
+          expected,
+        );
       }
       await page.locator("#pixelSun").click({ clickCount: 5 });
       assert.equal(
@@ -85,8 +162,8 @@ async function run() {
         await page.locator("#pixelSun").getAttribute("aria-pressed"),
         "false",
       );
-      await page.click(".primary");
-      assert(page.url().endsWith("#projects"));
+      await checkProfile(page);
+      await checkDemos(page);
       for (const item of await page.locator("summary").all()) {
         await item.press("Enter");
         assert.equal(await page.locator("details[open]").count(), 1);
@@ -94,8 +171,8 @@ async function run() {
         await item.click();
       }
       for (const id of [
-        "projects",
         "about",
+        "projects",
         "experience",
         "skills",
         "contact",
@@ -105,7 +182,7 @@ async function run() {
         const rect = await page.locator("#" + id).boundingBox();
         assert(
           rect.y >= (await page.locator("header").boundingBox()).height - 1 &&
-            rect.y < 900,
+            rect.y < page.viewportSize().height,
         );
       }
       await page.click("#copy");
@@ -126,9 +203,19 @@ async function run() {
       await page.close();
       console.log(width, "passed");
     }
-    const plain = await browser.newPage({ javaScriptEnabled: false });
+    const plain = await browser.newPage({
+      javaScriptEnabled: false,
+      viewport: { width: 320, height: 568 },
+    });
     await plain.goto(url);
-    await plain.click(".primary");
+    assert(await plain.locator("#projects noscript").isVisible());
+    assert(
+      await plain.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
+    await checkProfile(plain);
+    await checkDemos(plain);
     await plain.locator("summary").first().click();
     assert(await plain.locator("details p").first().isVisible());
     assert(await plain.locator("#copy").isHidden());
