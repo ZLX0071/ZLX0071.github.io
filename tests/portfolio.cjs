@@ -14,6 +14,9 @@ const demos = [
 
 async function checkProfile(page) {
   const intro = await page.innerText("#hero");
+  assert.match(intro, /大数据公司/);
+  assert.match(intro, /AI PoC/);
+  assert.match(intro, /智能体/);
   assert.match(intro, /售前工程师/);
   assert.match(intro, /解决方案架构师/);
   assert.match(await page.innerText("#contact"), /技术型销售/);
